@@ -112,6 +112,15 @@ type SemVerRange struct {
 	*versionRange
 }
 
+func (r *SemVerRange) String() string {
+	// OSV uses {"introduced": "0"} to mean that every version is affected.
+	// A prerelease lower bound is required to include 0.0.0-* versions.
+	if r.from == "0" && r.to == "" {
+		return ">=0.0.0-0"
+	}
+	return r.versionRange.String()
+}
+
 func (r *SemVerRange) Contains(ver string) (bool, error) {
 	eb := oops.Tags("semver").With("version_range", r.String()).With("version", ver)
 
