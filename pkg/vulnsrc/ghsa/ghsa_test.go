@@ -492,6 +492,7 @@ func TestVulnSrc_Update(t *testing.T) {
 					},
 					Value: map[string]any{},
 				},
+				// Go: {"introduced": "0"} with last_known_affected_version_range covers pseudo-versions
 				{
 					Key: []string{
 						"advisory-detail",

@@ -273,6 +273,20 @@ func TestVulnSrc_Update(t *testing.T) {
 					},
 					Value: map[string]any{},
 				},
+				// {"introduced": "0"} with a fixed version omits the lower bound.
+				{
+					Key: []string{
+						"advisory-detail",
+						"GO-2026-5932",
+						"go::The Go Vulnerability Database",
+						"golang.org/x/crypto",
+					},
+					Value: types.Advisory{
+						PatchedVersions:    []string{"0.58.1-0.20261009181718-2f1f834330b2"},
+						VulnerableVersions: []string{"<0.58.1-0.20261009181718-2f1f834330b2"},
+					},
+				},
+				// {"introduced": "0"} without an upper bound must cover v0.0.0-* pseudo-versions.
 				{
 					Key: []string{
 						"advisory-detail",

@@ -9,9 +9,10 @@ import (
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/osv"
 )
 
-func TestGoVersionRange(t *testing.T) {
+func TestNewVersionRange(t *testing.T) {
 	tests := []struct {
 		name         string
+		ecosystem    string
 		from         string
 		fixed        string
 		lastAffected string
@@ -20,6 +21,7 @@ func TestGoVersionRange(t *testing.T) {
 	}{
 		{
 			name:       "open-ended range from zero",
+			ecosystem:  "Go",
 			from:       "0",
 			wantString: ">=0.0.0-0",
 			versions: map[string]bool{
@@ -30,6 +32,7 @@ func TestGoVersionRange(t *testing.T) {
 		},
 		{
 			name:       "range from zero with fixed version",
+			ecosystem:  "Go",
 			from:       "0",
 			fixed:      "4.0.2",
 			wantString: "<4.0.2",
@@ -40,6 +43,7 @@ func TestGoVersionRange(t *testing.T) {
 		},
 		{
 			name:         "range from zero with last affected version",
+			ecosystem:    "Go",
 			from:         "0",
 			lastAffected: "1.2.5",
 			wantString:   "<=1.2.5",
@@ -51,6 +55,7 @@ func TestGoVersionRange(t *testing.T) {
 		},
 		{
 			name:       "open-ended range from non-zero version",
+			ecosystem:  "Go",
 			from:       "1.2.0",
 			wantString: ">=1.2.0",
 			versions: map[string]bool{
@@ -58,11 +63,38 @@ func TestGoVersionRange(t *testing.T) {
 				"1.2.0": true,
 			},
 		},
+		{
+			name:       "crates.io keeps the open-ended range from zero",
+			ecosystem:  "crates.io",
+			from:       "0",
+			wantString: ">=0",
+			versions: map[string]bool{
+				"1.0.0": true,
+			},
+		},
+		{
+			name:       "NuGet keeps the open-ended range from zero",
+			ecosystem:  "NuGet",
+			from:       "0",
+			wantString: ">=0",
+			versions: map[string]bool{
+				"1.0.0": true,
+			},
+		},
+		{
+			name:       "Julia keeps the open-ended range from zero",
+			ecosystem:  "Julia",
+			from:       "0",
+			wantString: ">=0",
+			versions: map[string]bool{
+				"1.0.0": true,
+			},
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			r := osv.NewVersionRange("Go", tt.from)
+			r := osv.NewVersionRange(tt.ecosystem, tt.from)
 			if tt.fixed != "" {
 				r.SetFixed(tt.fixed)
 			}
@@ -76,15 +108,6 @@ func TestGoVersionRange(t *testing.T) {
 				require.NoError(t, err)
 				assert.Equal(t, want, got, version)
 			}
-		})
-	}
-}
-
-func TestSemVerRangeIntroducedZeroRemainsUnchangedOutsideGo(t *testing.T) {
-	for _, ecosystem := range []string{"crates.io", "NuGet", "Julia"} {
-		t.Run(ecosystem, func(t *testing.T) {
-			r := osv.NewVersionRange(ecosystem, "0")
-			assert.Equal(t, ">=0", r.String())
 		})
 	}
 }
