@@ -50,6 +50,14 @@ func TestGoVersionRange(t *testing.T) {
 			wantContains: false,
 		},
 		{
+			name:         "range from 0 with last affected version covers pseudo-versions",
+			introduced:   "0",
+			lastAffected: "1.2.5",
+			version:      "0.0.0-20240101000000-abcdef123456",
+			wantString:   "<=1.2.5",
+			wantContains: true,
+		},
+		{
 			name:         "open-ended range from non-zero version",
 			introduced:   "1.2.0",
 			version:      "1.1.0",

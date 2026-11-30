@@ -142,8 +142,9 @@ type GoVersionRange struct {
 	*versionRange
 }
 
+// String returns ">=0.0.0-0" for an open-ended range from "0" (e.g. {"introduced": "0"} without an upper bound).
+// Other ranges are formatted as in versionRange.String().
 func (r *GoVersionRange) String() string {
-	// e.g. {"introduced": "0"} without an upper bound
 	if r.from == "0" && r.to == "" {
 		return ">=" + lowestSemVer
 	}
