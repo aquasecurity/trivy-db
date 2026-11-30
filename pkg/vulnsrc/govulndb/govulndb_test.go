@@ -273,6 +273,17 @@ func TestVulnSrc_Update(t *testing.T) {
 					},
 					Value: map[string]any{},
 				},
+				{
+					Key: []string{
+						"advisory-detail",
+						"GO-2026-5932",
+						"go::The Go Vulnerability Database",
+						"golang.org/x/crypto/openpgp",
+					},
+					Value: types.Advisory{
+						VulnerableVersions: []string{">=0.0.0-0"},
+					},
+				},
 			},
 			noBuckets: [][]string{
 				// The CVE-IDs are saved instead of the Go vulnerability ID

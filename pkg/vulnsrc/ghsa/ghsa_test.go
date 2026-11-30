@@ -492,6 +492,20 @@ func TestVulnSrc_Update(t *testing.T) {
 					},
 					Value: map[string]any{},
 				},
+				{
+					Key: []string{
+						"advisory-detail",
+						"GHSA-5pf6-cq2v-23ww",
+						"go::GitHub Security Advisory Go",
+						"github.com/clidey/whodb/core",
+					},
+					Value: types.Advisory{
+						VendorIDs: []string{
+							"GO-2024-3350",
+						},
+						VulnerableVersions: []string{">=0.0.0-0, <0.0.0-20241219102844-e8b608d35422"},
+					},
+				},
 			},
 			noBuckets: [][]string{
 				// We shouldn't save Go runtime vulnerabilities

@@ -33,7 +33,9 @@ func NewVersionRange(ecosystem, from string) VersionRange {
 		return &PyPIVersionRange{versionRange: vr}
 	case ecosystemMaven:
 		return &MavenVersionRange{versionRange: vr}
-	case ecosystemGo, ecosystemCrates, ecosystemNuGet, ecosystemJulia:
+	case ecosystemGo:
+		return &GoVersionRange{versionRange: vr}
+	case ecosystemCrates, ecosystemNuGet, ecosystemJulia:
 		return &SemVerRange{versionRange: vr}
 	case ecosystemPackagist:
 		return &DefaultVersionRange{versionRange: vr}
@@ -112,15 +114,6 @@ type SemVerRange struct {
 	*versionRange
 }
 
-func (r *SemVerRange) String() string {
-	// OSV uses {"introduced": "0"} to mean that every version is affected.
-	// A prerelease lower bound is required to include 0.0.0-* versions.
-	if r.from == "0" && r.to == "" {
-		return ">=0.0.0-0"
-	}
-	return r.versionRange.String()
-}
-
 func (r *SemVerRange) Contains(ver string) (bool, error) {
 	eb := oops.Tags("semver").With("version_range", r.String()).With("version", ver)
 
@@ -134,6 +127,42 @@ func (r *SemVerRange) Contains(ver string) (bool, error) {
 		return false, eb.Wrapf(err, "failed to parse version")
 	}
 
+	return c.Check(v), nil
+}
+
+// lowestSemVer is the lowest version by SemVer precedence.
+const lowestSemVer = "0.0.0-0"
+
+// GoVersionRange represents a version range for Go modules.
+//
+// OSV defines {"introduced": "0"} as a version that sorts before any other version,
+// but ">=0" excludes v0.0.0-* pseudo-versions, since a pre-release sorts before its release.
+// ">=0.0.0-0" covers every Go version, including pseudo-versions.
+type GoVersionRange struct {
+	*versionRange
+}
+
+// String returns ">=0.0.0-0" for an open-ended range from "0" (e.g. {"introduced": "0"} without an upper bound).
+// Other ranges are formatted as in versionRange.String().
+func (r *GoVersionRange) String() string {
+	if r.from == "0" && r.to == "" {
+		return ">=" + lowestSemVer
+	}
+	return r.versionRange.String()
+}
+
+// Contains uses the same comparison as Trivy uses for Go modules.
+// Unlike semver.Constraints, it matches pre-releases (e.g. pseudo-versions) against ranges without a pre-release.
+func (r *GoVersionRange) Contains(ver string) (bool, error) {
+	eb := oops.Tags("go").With("version_range", r.String()).With("version", ver)
+	c, err := version.NewConstraints(r.String())
+	if err != nil {
+		return false, eb.Wrapf(err, "failed to parse version constraint")
+	}
+	v, err := version.Parse(ver)
+	if err != nil {
+		return false, eb.Wrapf(err, "failed to parse version")
+	}
 	return c.Check(v), nil
 }
 
