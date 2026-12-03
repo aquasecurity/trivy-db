@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
+	"sort"
 	"strings"
 
 	version "github.com/knqyf263/go-rpm-version"
@@ -33,7 +35,7 @@ type PutInput struct {
 	PlatformName string
 	CveID        string
 	Vuln         types.VulnerabilityDetail
-	Advisories   map[string]types.Advisory
+	Advisories   map[string]types.Advisories
 	Erratum      Erratum // for extensibility, not used in trivy-db
 }
 
@@ -129,6 +131,7 @@ func (vs *VulnSrc) put(errataVer map[string][]Erratum) error {
 }
 
 func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []Erratum) error {
+	savedInputs := map[string]PutInput{}
 	for _, erratum := range errata {
 		var references []string
 		for _, ref := range erratum.References {
@@ -142,54 +145,128 @@ func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []Erratum) er
 				continue
 			}
 
-			// We need to work around this issue for now.
-			// https://github.com/aquasecurity/fanal/issues/186#issuecomment-931523102
-			advisories := map[string]types.Advisory{}
-
 			cveID := ref.ID
-			for _, pkg := range erratum.Pkglist.Packages {
-				if pkg.Arch != "noarch" && pkg.Arch != "x86_64" {
-					continue
+			input, exists := savedInputs[cveID]
+			if !exists {
+				input = PutInput{
+					PlatformName: platformName,
+					CveID:        cveID,
+					Advisories:   map[string]types.Advisories{},
+					Erratum:      erratum, // For Trivy Premium
 				}
+			}
 
+			for _, pkg := range erratum.Pkglist.Packages {
 				pkgName := pkg.Name
 				if erratum.Pkglist.Module.Name != "" && erratum.Pkglist.Module.Stream != "" {
 					pkgName = fmt.Sprintf("%s:%s::%s", erratum.Pkglist.Module.Name, erratum.Pkglist.Module.Stream, pkg.Name)
 				}
 
-				advisory := types.Advisory{
-					FixedVersion: utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release),
-				}
+				ver := utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release)
+				mergePkgAdvisory(input.Advisories, pkgName, pkg.Arch, ver, erratum.UpdateinfoID)
+			}
 
-				if adv, ok := advisories[pkgName]; ok {
-					if version.NewVersion(advisory.FixedVersion).LessThan(version.NewVersion(adv.FixedVersion)) {
-						advisories[pkgName] = advisory
+			if len(input.Advisories) == 0 {
+				continue
+			}
+
+			if !exists {
+				input.Vuln = types.VulnerabilityDetail{
+					Severity:    generalizeSeverity(erratum.Severity),
+					Title:       erratum.Title,
+					Description: erratum.Description,
+					References:  references,
+				}
+			} else {
+				for _, r := range references {
+					if !slices.Contains(input.Vuln.References, r) {
+						input.Vuln.References = append(input.Vuln.References, r)
 					}
-				} else {
-					advisories[pkgName] = advisory
 				}
 			}
 
-			vuln := types.VulnerabilityDetail{
-				Severity:    generalizeSeverity(erratum.Severity),
-				Title:       erratum.Title,
-				Description: erratum.Description,
-				References:  references,
-			}
+			savedInputs[cveID] = input
+		}
+	}
 
-			err := vs.Put(tx, PutInput{
-				PlatformName: platformName,
-				CveID:        cveID,
-				Vuln:         vuln,
-				Advisories:   advisories,
-				Erratum:      erratum,
-			})
-			if err != nil {
-				return oops.With("vuln_id", cveID).With("platform", platformName).Wrapf(err, "db put error")
-			}
+	for _, input := range savedInputs {
+		if err := vs.Put(tx, input); err != nil {
+			return oops.With("vuln_id", input.CveID).With("platform", platformName).Wrapf(err, "db put error")
 		}
 	}
 	return nil
+}
+
+func mergePkgAdvisory(advisories map[string]types.Advisories, pkgName, arch, fixedVer, vendorID string) {
+	adv, ok := advisories[pkgName]
+	if !ok {
+		advisories[pkgName] = types.Advisories{
+			// Save "0.0.0" for non-x86_64/noarch to avoid false positives on older Trivy versions.
+			FixedVersion: fixedVersion("0.0.0", fixedVer, arch),
+			Entries:      []types.Advisory{newAdvisoryEntry(fixedVer, arch, vendorID)},
+		}
+		return
+	}
+
+	adv.FixedVersion = fixedVersion(adv.FixedVersion, fixedVer, arch)
+
+	// Keep the lowest fixed version per (package, arch) so duplicate module entries
+	// for the same architecture do not introduce false positives.
+	for i, existing := range adv.Entries {
+		if !slices.Contains(existing.Arches, arch) {
+			continue
+		}
+		if version.NewVersion(fixedVer).LessThan(version.NewVersion(existing.FixedVersion)) {
+			adv.Entries[i].Arches = slices.DeleteFunc(adv.Entries[i].Arches, func(a string) bool {
+				return a == arch
+			})
+			if len(adv.Entries[i].Arches) == 0 {
+				adv.Entries = slices.Delete(adv.Entries, i, i+1)
+			}
+			break
+		}
+		if fixedVer == existing.FixedVersion && vendorID != "" && !slices.Contains(existing.VendorIDs, vendorID) {
+			adv.Entries[i].VendorIDs = append(adv.Entries[i].VendorIDs, vendorID)
+		}
+		advisories[pkgName] = adv
+		return
+	}
+
+	if i := slices.IndexFunc(adv.Entries, func(entry types.Advisory) bool {
+		return entry.FixedVersion == fixedVer
+	}); i >= 0 {
+		if !slices.Contains(adv.Entries[i].Arches, arch) {
+			adv.Entries[i].Arches = append(adv.Entries[i].Arches, arch)
+		}
+		if vendorID != "" && !slices.Contains(adv.Entries[i].VendorIDs, vendorID) {
+			adv.Entries[i].VendorIDs = append(adv.Entries[i].VendorIDs, vendorID)
+		}
+	} else {
+		adv.Entries = append(adv.Entries, newAdvisoryEntry(fixedVer, arch, vendorID))
+	}
+
+	advisories[pkgName] = adv
+}
+
+func newAdvisoryEntry(fixedVer, arch, vendorID string) types.Advisory {
+	entry := types.Advisory{
+		FixedVersion: fixedVer,
+		Arches:       []string{arch},
+	}
+	if vendorID != "" {
+		entry.VendorIDs = []string{vendorID}
+	}
+	return entry
+}
+
+func fixedVersion(prevVersion, newVersion, arch string) string {
+	if arch != "x86_64" && arch != "noarch" {
+		return prevVersion
+	}
+	if prevVersion == "0.0.0" || version.NewVersion(newVersion).LessThan(version.NewVersion(prevVersion)) {
+		return newVersion
+	}
+	return prevVersion
 }
 
 func (a *Alma) Put(tx *bolt.Tx, input PutInput) error {
@@ -203,6 +280,10 @@ func (a *Alma) Put(tx *bolt.Tx, input PutInput) error {
 	}
 
 	for pkgName, advisory := range input.Advisories {
+		for _, entry := range advisory.Entries {
+			sort.Strings(entry.Arches)
+			sort.Strings(entry.VendorIDs)
+		}
 		if err := a.PutAdvisoryDetail(tx, input.CveID, pkgName, []string{input.PlatformName}, advisory); err != nil {
 			return oops.Wrapf(err, "failed to save advisory")
 		}
@@ -211,11 +292,41 @@ func (a *Alma) Put(tx *bolt.Tx, input PutInput) error {
 }
 
 func (a *Alma) Get(params db.GetParams) ([]types.Advisory, error) {
+	eb := oops.In("alma").With("release", params.Release).With("package_name", params.PkgName).With("arch", params.Arch)
 	platformName := bucket.NewAlma(params.Release).Name()
-	advisories, err := a.GetAdvisories(platformName, params.PkgName)
+	rawAdvisories, err := a.ForEachAdvisory([]string{platformName}, params.PkgName)
 	if err != nil {
-		return nil, oops.With("release", params.Release).With("package_name", params.PkgName).Wrapf(err, "failed to get advisories")
+		return nil, eb.Wrapf(err, "unable to iterate advisories")
 	}
+
+	var advisories []types.Advisory
+	for vulnID, v := range rawAdvisories {
+		var adv types.Advisories
+		if err = json.Unmarshal(v.Content, &adv); err != nil {
+			return nil, eb.With("vuln_id", vulnID).Wrapf(err, "json unmarshal error")
+		}
+
+		// For backward compatibility with older trivy-db schemas without entries.
+		if len(adv.Entries) == 0 {
+			advisories = append(advisories, types.Advisory{
+				VulnerabilityID: vulnID,
+				FixedVersion:    adv.FixedVersion,
+				DataSource:      &v.Source,
+				Custom:          adv.Custom,
+			})
+			continue
+		}
+
+		for _, entry := range adv.Entries {
+			if !slices.Contains(entry.Arches, params.Arch) {
+				continue
+			}
+			entry.VulnerabilityID = vulnID
+			entry.DataSource = &v.Source
+			advisories = append(advisories, entry)
+		}
+	}
+
 	return advisories, nil
 }
 
