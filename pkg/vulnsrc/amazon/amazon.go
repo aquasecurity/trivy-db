@@ -3,6 +3,7 @@ package amazon
 import (
 	"encoding/json"
 	"io"
+	"maps"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -60,6 +61,11 @@ type Package struct {
 	Version string `json:"version,omitempty"`
 	Release string `json:"release,omitempty"`
 	Arch    string `json:"arch,omitempty"`
+}
+
+type cvePackage struct {
+	cveID   string
+	pkgName string
 }
 
 // Reference has reference information
@@ -125,43 +131,64 @@ func (vs VulnSrc) save() error {
 }
 
 func (vs VulnSrc) commit(tx *bolt.Tx) error {
-	for majorVersion, alasList := range vs.advisories {
+	// A CVE can be in several ALAS with different severities, in one release or in several.
+	// The vulnerability detail is stored once per CVE for all releases, so keep the detail of the ALAS
+	// with the highest severity. Releases are sorted because Go map order is random, which made
+	// the result change between builds.
+	details := make(map[string]types.VulnerabilityDetail)
+	for _, majorVersion := range slices.Sorted(maps.Keys(vs.advisories)) {
 		platformName := bucket.NewAmazon(majorVersion).Name()
 
 		if err := vs.dbc.PutDataSource(tx, platformName, source); err != nil {
 			return oops.Wrapf(err, "failed to put data source")
 		}
-		for _, alas := range alasList {
+
+		advisories := make(map[cvePackage]types.Advisory)
+		for _, alas := range vs.advisories[majorVersion] {
+			severity := severityFromPriority(alas.Severity)
 			for _, cveID := range alas.CveIDs {
 				for _, pkg := range alas.Packages {
-					advisory := types.Advisory{
-						FixedVersion: utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release),
-					}
-					if err := vs.dbc.PutAdvisoryDetail(tx, cveID, pkg.Name, []string{platformName}, advisory); err != nil {
-						return oops.Wrapf(err, "failed to save advisory")
-					}
+					key := cvePackage{cveID: cveID, pkgName: pkg.Name}
+					adv := advisories[key]
+					// The fixed version comes from the ALAS read last, as before.
+					adv.FixedVersion = utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release)
+					// The severity is per package and release, so Trivy can use the severity
+					// of the scanned release. Keep the highest when ALAS disagree.
+					adv.Severity = max(adv.Severity, severity)
+					advisories[key] = adv
+				}
 
+				// On equal severities, the ALAS read last wins, as before.
+				if detail, ok := details[cveID]; ok && detail.Severity > severity {
+					continue
 				}
 				var references []string
 				for _, ref := range alas.References {
 					references = append(references, ref.Href)
 				}
-
-				vuln := types.VulnerabilityDetail{
-					Severity:    severityFromPriority(alas.Severity),
+				details[cveID] = types.VulnerabilityDetail{
+					Severity:    severity,
 					References:  references,
 					Description: alas.Description,
-					Title:       "",
-				}
-				if err := vs.dbc.PutVulnerabilityDetail(tx, cveID, source.ID, vuln); err != nil {
-					return oops.Wrapf(err, "failed to save vulnerability detail")
-				}
-
-				// for optimization
-				if err := vs.dbc.PutVulnerabilityID(tx, cveID); err != nil {
-					return oops.Wrapf(err, "failed to save vulnerability ID")
 				}
 			}
+		}
+
+		for key, adv := range advisories {
+			if err := vs.dbc.PutAdvisoryDetail(tx, key.cveID, key.pkgName, []string{platformName}, adv); err != nil {
+				return oops.Wrapf(err, "failed to save advisory")
+			}
+		}
+	}
+
+	for cveID, detail := range details {
+		if err := vs.dbc.PutVulnerabilityDetail(tx, cveID, source.ID, detail); err != nil {
+			return oops.Wrapf(err, "failed to save vulnerability detail")
+		}
+
+		// for optimization
+		if err := vs.dbc.PutVulnerabilityID(tx, cveID); err != nil {
+			return oops.Wrapf(err, "failed to save vulnerability ID")
 		}
 	}
 	return nil
