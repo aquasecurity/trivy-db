@@ -135,8 +135,8 @@ const lowestSemVer = "0.0.0-0"
 
 // GoVersionRange represents a version range for Go modules.
 //
-// OSV defines {"introduced": "0"} as a version that sorts before any other version,
-// but ">=0" excludes v0.0.0-* pseudo-versions, since a pre-release sorts before its release.
+// OSV defines {"introduced": "0"} as a version that sorts before any other version.
+// However, ">=0" excludes v0.0.0-* pseudo-versions, since a pre-release sorts before its release.
 // ">=0.0.0-0" covers every Go version, including pseudo-versions.
 type GoVersionRange struct {
 	*versionRange
