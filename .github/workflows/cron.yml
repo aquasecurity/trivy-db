@@ -26,6 +26,8 @@ jobs:
       # while the runner has only about 88GB free (117GB after this step), so free up disk space first.
       - name: Free disk space
         run: |
+          echo "Free disk space before cleanup:"
+          df -h /
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /usr/local/lib/android
           sudo rm -rf /opt/ghc
@@ -34,6 +36,7 @@ jobs:
           # Keep the directory itself: setup-go downloads Go into it.
           sudo rm -rf /opt/hostedtoolcache/*
           sudo docker image prune --all --force > /dev/null
+          echo "Free disk space after cleanup:"
           df -h /
 
       - name: Check out code into the Go module directory
@@ -59,7 +62,9 @@ jobs:
         run: make db-build
 
       - name: Show free disk space
-        run: df -h /
+        run: |
+          echo "Free disk space after building the DB:"
+          df -h /
 
       # The downloaded sources are no longer needed and would otherwise stay on disk
       # while the DB is compacted and compressed.
