@@ -150,7 +150,8 @@ func (vs VulnSrc) commit(tx *bolt.Tx) error {
 				for _, pkg := range alas.Packages {
 					key := cvePackage{cveID: cveID, pkgName: pkg.Name}
 					adv := advisories[key]
-					// The fixed version comes from the ALAS read last, as before.
+					// The fixed version comes from the ALAS read last,
+					// so it can come from a different ALAS than the severity below.
 					adv.FixedVersion = utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release)
 					// The severity is per package and release, so Trivy can use the severity
 					// of the scanned release. Keep the highest when ALAS disagree.
@@ -158,7 +159,8 @@ func (vs VulnSrc) commit(tx *bolt.Tx) error {
 					advisories[key] = adv
 				}
 
-				// On equal severities, the ALAS read last wins, as before.
+				// On equal severities, the ALAS read last wins: releases are read in sorted order,
+				// and files in name order within a release.
 				if detail, ok := details[cveID]; ok && detail.Severity > severity {
 					continue
 				}
