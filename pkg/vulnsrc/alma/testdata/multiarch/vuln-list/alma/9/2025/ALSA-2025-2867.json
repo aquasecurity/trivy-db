@@ -1,0 +1,120 @@
+{
+  "_id": {
+    "$oid": "67d100000000000000000001"
+  },
+  "bs_repo_id": {
+    "$oid": "67d100000000000000000002"
+  },
+  "updateinfo_id": "ALSA-2025:2867",
+  "description": "Security Fix(es):\n\n* grub2: net: Out-of-bounds read in netbuff allocations (CVE-2025-0624)",
+  "fromstr": "packager@almalinux.org",
+  "issued_date": {
+    "$date": 1742256000000
+  },
+  "pkglist": {
+    "name": "almalinux-9-for-multiarch-baseos-rpms",
+    "shortname": "almalinux-9-baseos",
+    "packages": [
+      {
+        "name": "grub2-common",
+        "version": "2.06",
+        "release": "94.el9_5.alma.1",
+        "epoch": "1",
+        "arch": "noarch",
+        "src": "grub2-2.06-94.el9_5.alma.1.src.rpm",
+        "filename": "grub2-common-2.06-94.el9_5.alma.1.noarch.rpm",
+        "sum": "1111111111111111111111111111111111111111111111111111111111111111",
+        "sum_type": "sha256",
+        "reboot_suggested": 0
+      },
+      {
+        "name": "grub2-efi-x64",
+        "version": "2.06",
+        "release": "94.el9_5.alma.1",
+        "epoch": "1",
+        "arch": "x86_64",
+        "src": "grub2-2.06-94.el9_5.alma.1.src.rpm",
+        "filename": "grub2-efi-x64-2.06-94.el9_5.alma.1.x86_64.rpm",
+        "sum": "2222222222222222222222222222222222222222222222222222222222222222",
+        "sum_type": "sha256",
+        "reboot_suggested": 0
+      },
+      {
+        "name": "grub2-efi-aa64",
+        "version": "2.06",
+        "release": "94.el9_5.alma.1",
+        "epoch": "1",
+        "arch": "aarch64",
+        "src": "grub2-2.06-94.el9_5.alma.1.src.rpm",
+        "filename": "grub2-efi-aa64-2.06-94.el9_5.alma.1.aarch64.rpm",
+        "sum": "3333333333333333333333333333333333333333333333333333333333333333",
+        "sum_type": "sha256",
+        "reboot_suggested": 0
+      },
+      {
+        "name": "grub2-ppc64le",
+        "version": "2.06",
+        "release": "94.el9_5.alma.1",
+        "epoch": "1",
+        "arch": "ppc64le",
+        "src": "grub2-2.06-94.el9_5.alma.1.src.rpm",
+        "filename": "grub2-ppc64le-2.06-94.el9_5.alma.1.ppc64le.rpm",
+        "sum": "4444444444444444444444444444444444444444444444444444444444444444",
+        "sum_type": "sha256",
+        "reboot_suggested": 0
+      },
+      {
+        "name": "grub2-tools",
+        "version": "2.06",
+        "release": "94.el9_5.alma.1",
+        "epoch": "1",
+        "arch": "x86_64",
+        "src": "grub2-2.06-94.el9_5.alma.1.src.rpm",
+        "filename": "grub2-tools-2.06-94.el9_5.alma.1.x86_64.rpm",
+        "sum": "5555555555555555555555555555555555555555555555555555555555555555",
+        "sum_type": "sha256",
+        "reboot_suggested": 0
+      },
+      {
+        "name": "grub2-tools",
+        "version": "2.06",
+        "release": "94.el9_5.alma.2",
+        "epoch": "1",
+        "arch": "aarch64",
+        "src": "grub2-2.06-94.el9_5.alma.2.src.rpm",
+        "filename": "grub2-tools-2.06-94.el9_5.alma.2.aarch64.rpm",
+        "sum": "6666666666666666666666666666666666666666666666666666666666666666",
+        "sum_type": "sha256",
+        "reboot_suggested": 0
+      }
+    ],
+    "module": {}
+  },
+  "pushcount": "1",
+  "references": [
+    {
+      "href": "https://errata.almalinux.org/9/ALSA-2025-2867.html",
+      "type": "self",
+      "id": "ALSA-2025:2867",
+      "title": "ALSA-2025:2867"
+    },
+    {
+      "href": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-0624",
+      "type": "cve",
+      "id": "CVE-2025-0624",
+      "title": "CVE-2025-0624"
+    }
+  ],
+  "release": "0",
+  "rights": "Copyright 2025 AlmaLinux OS",
+  "severity": "Important",
+  "solution": "",
+  "status": "final",
+  "summary": "Important: grub2 security update",
+  "title": "Important: grub2 security update",
+  "type": "security",
+  "updated_date": {
+    "$date": 1742256000000
+  },
+  "version": "1"
+}
