@@ -4,7 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 
 	version "github.com/knqyf263/go-rpm-version"
@@ -108,8 +111,17 @@ func (vs *VulnSrc) parse(rootDir string) (map[string][]Erratum, error) {
 }
 
 func (vs *VulnSrc) put(errataVer map[string][]Erratum) error {
+	// Major versions are visited from oldest to newest. Vulnerability details are
+	// stored once per CVE, so ranging the map would change title, description, and
+	// references between builds. Severity is not stored there: it differs by major
+	// version and is saved on each advisory instead.
+	// https://github.com/aquasecurity/trivy-db/issues/718
+	majors := slices.Collect(maps.Keys(errataVer))
+	slices.SortFunc(majors, compareMajorVersion)
+
 	err := vs.BatchUpdate(func(tx *bolt.Tx) error {
-		for majorVer, errata := range errataVer {
+		for _, majorVer := range majors {
+			errata := errataVer[majorVer]
 			platformName := bucket.NewAlma(majorVer).Name()
 			eb := oops.With("platform", platformName).With("major_version", majorVer)
 			if err := vs.PutDataSource(tx, platformName, source); err != nil {
@@ -157,8 +169,10 @@ func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []Erratum) er
 					pkgName = fmt.Sprintf("%s:%s::%s", erratum.Pkglist.Module.Name, erratum.Pkglist.Module.Stream, pkg.Name)
 				}
 
+				// Each platform bucket keeps the severity of this erratum.
 				advisory := types.Advisory{
 					FixedVersion: utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release),
+					Severity:     generalizeSeverity(erratum.Severity),
 				}
 
 				if adv, ok := advisories[pkgName]; ok {
@@ -171,7 +185,6 @@ func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []Erratum) er
 			}
 
 			vuln := types.VulnerabilityDetail{
-				Severity:    generalizeSeverity(erratum.Severity),
 				Title:       erratum.Title,
 				Description: erratum.Description,
 				References:  references,
@@ -217,6 +230,17 @@ func (a *Alma) Get(params db.GetParams) ([]types.Advisory, error) {
 		return nil, oops.With("release", params.Release).With("package_name", params.PkgName).Wrapf(err, "failed to get advisories")
 	}
 	return advisories, nil
+}
+
+// compareMajorVersion orders numeric major versions ("8", "9", "10").
+// Non-numeric keys fall back to lexicographic order.
+func compareMajorVersion(a, b string) int {
+	ai, aerr := strconv.Atoi(a)
+	bi, berr := strconv.Atoi(b)
+	if aerr == nil && berr == nil && ai != bi {
+		return ai - bi
+	}
+	return strings.Compare(a, b)
 }
 
 func generalizeSeverity(severity string) types.Severity {

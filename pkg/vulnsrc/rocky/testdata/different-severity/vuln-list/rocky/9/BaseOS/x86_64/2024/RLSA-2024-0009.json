@@ -1,0 +1,22 @@
+{
+  "id": "RLSA-2024:0009",
+  "title": "Moderate: curl security update",
+  "severity": "Moderate",
+  "description": "Rocky Linux 9 advisory",
+  "collections": [
+    {
+      "packages": [
+        {
+          "name": "curl",
+          "epoch": "0",
+          "version": "7.76.1",
+          "release": "1.el9",
+          "arch": "x86_64"
+        }
+      ]
+    }
+  ],
+  "cveids": [
+    "CVE-2024-1000"
+  ]
+}
