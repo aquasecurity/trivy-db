@@ -29,13 +29,13 @@ func NewVersionRange(ecosystem, from string) VersionRange {
 		return &NpmVersionRange{versionRange: vr}
 	case ecosystemRubygems:
 		return &RubyGemsVersionRange{versionRange: vr}
-	case ecosystemPyPI:
+	case ecosystemPyPI, "pip": // "pip" is trivy-db's resolved ecosystem.Type for PyPI
 		return &PyPIVersionRange{versionRange: vr}
 	case ecosystemMaven:
 		return &MavenVersionRange{versionRange: vr}
 	case ecosystemGo:
 		return &GoVersionRange{versionRange: vr}
-	case ecosystemCrates, ecosystemNuGet, ecosystemJulia:
+	case ecosystemCrates, "cargo", ecosystemNuGet, ecosystemJulia: // "cargo" is trivy-db's resolved ecosystem.Type for crates.io
 		return &SemVerRange{versionRange: vr}
 	case ecosystemPackagist:
 		return &DefaultVersionRange{versionRange: vr}
