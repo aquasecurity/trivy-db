@@ -436,6 +436,98 @@ func TestVulnSrc_Update(t *testing.T) {
 					},
 					Value: map[string]any{},
 				},
+				{
+					Key: []string{
+						"data-source",
+						"seal nuget::Seal Security Database",
+					},
+					Value: types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+				{
+					Key: []string{
+						"advisory-detail",
+						"CVE-2026-40021",
+						"seal nuget::Seal Security Database",
+						"log4net",
+					},
+					Value: types.Advisory{
+						PatchedVersions: []string{
+							"2.0.0-sp999",
+							"2.0.5-sp999",
+						},
+						VulnerableVersions: []string{
+							">=2.0.0-sp1, <2.0.0-sp999",
+							">=2.0.5-sp1, <2.0.5-sp999",
+						},
+					},
+				},
+				{
+					Key: []string{
+						"vulnerability-detail",
+						"CVE-2026-40021",
+						"seal",
+					},
+					Value: types.VulnerabilityDetail{
+						LastModifiedDate: utils.MustTimeParse("2026-05-06T00:05:09.027302Z"),
+						PublishedDate:    utils.MustTimeParse("2026-04-10T00:00:00Z"),
+					},
+				},
+				{
+					Key: []string{
+						"vulnerability-id",
+						"CVE-2026-40021",
+					},
+					Value: map[string]any{},
+				},
+				{
+					Key: []string{
+						"data-source",
+						"seal composer::Seal Security Database",
+					},
+					Value: types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+				{
+					Key: []string{
+						"advisory-detail",
+						"CVE-2024-27354",
+						"seal composer::Seal Security Database",
+						"phpseclib/phpseclib",
+					},
+					Value: types.Advisory{
+						PatchedVersions: []string{
+							"3.0.23+sp999",
+						},
+						VulnerableVersions: []string{
+							">=3.0.23+sp1, <3.0.23+sp999",
+						},
+					},
+				},
+				{
+					Key: []string{
+						"vulnerability-detail",
+						"CVE-2024-27354",
+						"seal",
+					},
+					Value: types.VulnerabilityDetail{
+						LastModifiedDate: utils.MustTimeParse("2026-12-16T05:02:11.418230Z"),
+						PublishedDate:    utils.MustTimeParse("2024-03-01T00:00:00Z"),
+					},
+				},
+				{
+					Key: []string{
+						"vulnerability-id",
+						"CVE-2024-27354",
+					},
+					Value: map[string]any{},
+				},
 			},
 		},
 		{
@@ -706,6 +798,62 @@ func TestVulnSrc_Get(t *testing.T) {
 					VulnerabilityID:    "CVE-2025-61780",
 					VulnerableVersions: []string{">=2.2.6.2.0.1.sp1, <2.2.6.2.0.1.sp999"},
 					PatchedVersions:    []string{"2.2.6.2.0.1.sp999"},
+					DataSource: &types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			name:   "Seal nuget advisories",
+			baseOS: ecosystem.NuGet,
+			fixtures: []string{
+				"testdata/fixtures/happy.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				pkgName: "log4net",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID:    "CVE-2026-40021",
+					VulnerableVersions: []string{">=2.0.0-sp1, <2.0.0-sp999"},
+					PatchedVersions:    []string{"2.0.0-sp999"},
+					DataSource: &types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+				{
+					VulnerabilityID:    "CVE-2026-40021",
+					VulnerableVersions: []string{">=2.0.5-sp1, <2.0.5-sp999"},
+					PatchedVersions:    []string{"2.0.5-sp999"},
+					DataSource: &types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			name:   "Seal composer advisories",
+			baseOS: ecosystem.Composer,
+			fixtures: []string{
+				"testdata/fixtures/happy.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				pkgName: "phpseclib/phpseclib",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID:    "CVE-2024-27354",
+					VulnerableVersions: []string{">=3.0.23+sp1, <3.0.23+sp999"},
+					PatchedVersions:    []string{"3.0.23+sp999"},
 					DataSource: &types.DataSource{
 						ID:   vulnerability.Seal,
 						Name: "Seal Security Database",

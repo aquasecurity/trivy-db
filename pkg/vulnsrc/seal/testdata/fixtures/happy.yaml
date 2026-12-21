@@ -90,3 +90,25 @@
             PatchedVersions:
               - "2.0.7.0.1.sp999"
               - "2.2.6.2.0.1.sp999"
+- bucket: seal nuget::Seal Security Database
+  pairs:
+    - bucket: log4net
+      pairs:
+        - key: CVE-2026-40021
+          value:
+            VulnerableVersions:
+              - ">=2.0.0-sp1, <2.0.0-sp999"
+              - ">=2.0.5-sp1, <2.0.5-sp999"
+            PatchedVersions:
+              - "2.0.0-sp999"
+              - "2.0.5-sp999"
+- bucket: seal composer::Seal Security Database
+  pairs:
+    - bucket: phpseclib/phpseclib
+      pairs:
+        - key: CVE-2024-27354
+          value:
+            VulnerableVersions:
+              - ">=3.0.23+sp1, <3.0.23+sp999"
+            PatchedVersions:
+              - "3.0.23+sp999"
