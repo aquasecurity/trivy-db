@@ -26,6 +26,8 @@ type TestUpdateArgs struct {
 	WantValues []WantValues
 	WantErr    string
 	NoBuckets  [][]string
+	// NoKeys are keys that must be missing from buckets that exist.
+	NoKeys [][]string
 }
 
 func TestUpdate(t *testing.T, vulnsrc Updater, args TestUpdateArgs) {
@@ -53,6 +55,10 @@ func TestUpdate(t *testing.T, vulnsrc Updater, args TestUpdateArgs) {
 
 	for _, noBucket := range args.NoBuckets {
 		dbtest.NoBucket(t, dbPath, noBucket, noBucket)
+	}
+
+	for _, noKey := range args.NoKeys {
+		dbtest.NoKey(t, dbPath, noKey, noKey)
 	}
 }
 

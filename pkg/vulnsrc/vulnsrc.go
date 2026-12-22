@@ -7,6 +7,7 @@ import (
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/amazon"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/aqua"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/azure"
+	azurecsaf "github.com/aquasecurity/trivy-db/pkg/vulnsrc/azure-csaf"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/bitnami"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/bottlerocket"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/bundler"
@@ -62,6 +63,7 @@ var (
 		photon.NewVulnSrc(),
 		azure.NewVulnSrc(azure.Azure),
 		azure.NewVulnSrc(azure.Mariner),
+		azurecsaf.NewVulnSrc(),
 		wolfi.NewVulnSrc(),
 		chainguard.NewVulnSrc(),
 		bitnami.NewVulnSrc(),
