@@ -1,0 +1,25 @@
+{
+  "updateinfo_id": "ALSA-2024:1000",
+  "description": "AlmaLinux 8 advisory",
+  "severity": "Moderate",
+  "title": "Moderate: curl security update",
+  "references": [
+    {
+      "href": "https://almalinux.org/cve/CVE-2024-1000",
+      "type": "cve",
+      "id": "CVE-2024-1000",
+      "title": "CVE-2024-1000"
+    }
+  ],
+  "pkglist": {
+    "packages": [
+      {
+        "name": "curl",
+        "version": "7.61.1",
+        "release": "1.el8",
+        "epoch": "0",
+        "arch": "x86_64"
+      }
+    ]
+  }
+}

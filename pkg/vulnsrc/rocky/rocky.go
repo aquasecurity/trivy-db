@@ -4,9 +4,11 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"maps"
 	"path/filepath"
 	"slices"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/samber/lo"
@@ -133,8 +135,17 @@ func (vs *VulnSrc) parse(rootDir string) (map[string][]RLSA, error) {
 }
 
 func (vs *VulnSrc) put(errataVer map[string][]RLSA) error {
+	// Major versions are visited from oldest to newest. Vulnerability details are
+	// stored once per CVE, so ranging the map would change title, description, and
+	// references between builds. Severity is not stored there: it differs by major
+	// version and is saved on each advisory instead.
+	// https://github.com/aquasecurity/trivy-db/issues/718
+	majors := slices.Collect(maps.Keys(errataVer))
+	slices.SortFunc(majors, compareMajorVersion)
+
 	err := vs.BatchUpdate(func(tx *bolt.Tx) error {
-		for majorVer, errata := range errataVer {
+		for _, majorVer := range majors {
+			errata := errataVer[majorVer]
 			platformName := bucket.NewRocky(majorVer).Name()
 			eb := oops.With("major_version", majorVer)
 			if err := vs.PutDataSource(tx, platformName, source); err != nil {
@@ -172,10 +183,12 @@ func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []RLSA) error
 					// Add module prefix if exists
 					pkgName := modulePrefix + pkg.Name
 
+					// Each platform bucket keeps the severity of this erratum.
 					entry := types.Advisory{
 						FixedVersion: utils.ConstructVersion(pkg.Epoch, pkg.Version, pkg.Release),
 						Arches:       []string{pkg.Arch},
 						VendorIDs:    []string{erratum.ID},
+						Severity:     generalizeSeverity(erratum.Severity),
 					}
 
 					// if the advisory for this package and CVE have been kept - just add the new architecture
@@ -194,6 +207,12 @@ func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []RLSA) error
 							}
 							if !slices.Contains(old.VendorIDs, erratum.ID) {
 								adv.Entries[i].VendorIDs = append(old.VendorIDs, erratum.ID)
+							}
+							// Same fixed version can be repeated per arch. Keep the
+							// higher severity so the stored entry does not depend on
+							// which file was read first.
+							if entry.Severity > adv.Entries[i].Severity {
+								adv.Entries[i].Severity = entry.Severity
 							}
 							input.Advisories[pkgName] = adv
 						} else {
@@ -221,7 +240,6 @@ func (vs *VulnSrc) commit(tx *bolt.Tx, platformName string, errata []RLSA) error
 			}
 
 			vuln := types.VulnerabilityDetail{
-				Severity:    generalizeSeverity(erratum.Severity),
 				References:  references,
 				Title:       erratum.Title,
 				Description: erratum.Description,
@@ -305,6 +323,17 @@ func (r *Rocky) Get(params db.GetParams) ([]types.Advisory, error) {
 	}
 
 	return advisories, nil
+}
+
+// compareMajorVersion orders numeric major versions ("8", "9", "10").
+// Non-numeric keys fall back to lexicographic order.
+func compareMajorVersion(a, b string) int {
+	ai, aerr := strconv.Atoi(a)
+	bi, berr := strconv.Atoi(b)
+	if aerr == nil && berr == nil && ai != bi {
+		return ai - bi
+	}
+	return strings.Compare(a, b)
 }
 
 func generalizeSeverity(severity string) types.Severity {

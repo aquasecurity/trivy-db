@@ -1,0 +1,22 @@
+{
+  "id": "RLSA-2024:0010",
+  "title": "Low: curl security update",
+  "severity": "Low",
+  "description": "Rocky Linux 10 advisory",
+  "collections": [
+    {
+      "packages": [
+        {
+          "name": "curl",
+          "epoch": "0",
+          "version": "8.0.1",
+          "release": "1.el10",
+          "arch": "x86_64"
+        }
+      ]
+    }
+  ],
+  "cveids": [
+    "CVE-2024-1000"
+  ]
+}
