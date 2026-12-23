@@ -1,0 +1,41 @@
+- bucket: alma 9
+  pairs:
+    - bucket: grub2-efi-aa64
+      pairs:
+        - key: CVE-2025-0624
+          value:
+            FixedVersion: 0.0.0
+            Entries:
+              - FixedVersion: 1:2.06-94.el9_5.alma.1
+                Arches:
+                  - aarch64
+                VendorIds:
+                  - ALSA-2025:2867
+    - bucket: grub2-tools
+      pairs:
+        - key: CVE-2025-0624
+          value:
+            FixedVersion: 1:2.06-94.el9_5.alma.1
+            Entries:
+              - FixedVersion: 1:2.06-94.el9_5.alma.1
+                Arches:
+                  - x86_64
+                VendorIds:
+                  - ALSA-2025:2867
+              - FixedVersion: 1:2.06-94.el9_5.alma.2
+                Arches:
+                  - aarch64
+                VendorIds:
+                  - ALSA-2025:2867
+    - bucket: bind
+      pairs:
+        - key: CVE-2022-0396
+          value:
+            FixedVersion: 32:9.16.23-0.9.el9
+            Entries:
+              - FixedVersion: 32:9.16.23-0.9.el9
+                Arches:
+                  - aarch64
+                  - x86_64
+                VendorIds:
+                  - ALSA-2022:7643

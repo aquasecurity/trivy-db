@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/aquasecurity/trivy-db/pkg/db"
 	"github.com/aquasecurity/trivy-db/pkg/types"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/alma"
 	"github.com/aquasecurity/trivy-db/pkg/vulnsrc/vulnerability"
@@ -31,26 +32,54 @@ func TestVulnSrc_Update(t *testing.T) {
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2021-27918", "alma 8", "go-toolset:rhel8::go-toolset"},
-					Value: types.Advisory{
+					Value: types.Advisories{
 						FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"ALSA-2021:3076"},
+							},
+						},
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2021-27918", "alma 8", "go-toolset:rhel8::golang"},
-					Value: types.Advisory{
+					Value: types.Advisories{
 						FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"ALSA-2021:3076"},
+							},
+						},
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2021-31525", "alma 8", "go-toolset:rhel8::go-toolset"},
-					Value: types.Advisory{
+					Value: types.Advisories{
 						FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"ALSA-2021:3076"},
+							},
+						},
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2021-31525", "alma 8", "go-toolset:rhel8::golang"},
-					Value: types.Advisory{
+					Value: types.Advisories{
 						FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1.15.14-1.module_el8.4.0+2519+614b07b8",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"ALSA-2021:3076"},
+							},
+						},
 					},
 				},
 				{
@@ -85,14 +114,28 @@ func TestVulnSrc_Update(t *testing.T) {
 			wantValues: []vulnsrctest.WantValues{
 				{
 					Key: []string{"advisory-detail", "CVE-2020-7754", "alma 8", "nodejs:14::nodejs-nodemon"},
-					Value: types.Advisory{
+					Value: types.Advisories{
 						FixedVersion: "2.0.3-1.module_el8.3.0+2022+0cf59502",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "2.0.3-1.module_el8.3.0+2022+0cf59502",
+								Arches:       []string{"noarch"},
+								VendorIDs:    []string{"ALSA-2021:0551"},
+							},
+						},
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2020-7754", "alma 8", "nodejs:14::nodejs-packaging"},
-					Value: types.Advisory{
+					Value: types.Advisories{
 						FixedVersion: "23-3.module_el8.3.0+2022+0cf59502",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "23-3.module_el8.3.0+2022+0cf59502",
+								Arches:       []string{"noarch"},
+								VendorIDs:    []string{"ALSA-2021:0551"},
+							},
+						},
 					},
 				},
 				{
@@ -110,6 +153,103 @@ func TestVulnSrc_Update(t *testing.T) {
 			},
 		},
 		{
+			name: "multi-arch advisories",
+			dir:  filepath.Join("testdata", "multiarch"),
+			wantValues: []vulnsrctest.WantValues{
+				{
+					Key: []string{"data-source", "alma 9"},
+					Value: types.DataSource{
+						ID:   vulnerability.Alma,
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2025-0624", "alma 9", "grub2-common"},
+					Value: types.Advisories{
+						FixedVersion: "1:2.06-94.el9_5.alma.1",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1:2.06-94.el9_5.alma.1",
+								Arches:       []string{"noarch"},
+								VendorIDs:    []string{"ALSA-2025:2867"},
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2025-0624", "alma 9", "grub2-efi-x64"},
+					Value: types.Advisories{
+						FixedVersion: "1:2.06-94.el9_5.alma.1",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1:2.06-94.el9_5.alma.1",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"ALSA-2025:2867"},
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2025-0624", "alma 9", "grub2-efi-aa64"},
+					Value: types.Advisories{
+						FixedVersion: "0.0.0",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1:2.06-94.el9_5.alma.1",
+								Arches:       []string{"aarch64"},
+								VendorIDs:    []string{"ALSA-2025:2867"},
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2025-0624", "alma 9", "grub2-ppc64le"},
+					Value: types.Advisories{
+						FixedVersion: "0.0.0",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1:2.06-94.el9_5.alma.1",
+								Arches:       []string{"ppc64le"},
+								VendorIDs:    []string{"ALSA-2025:2867"},
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2025-0624", "alma 9", "grub2-tools"},
+					Value: types.Advisories{
+						FixedVersion: "1:2.06-94.el9_5.alma.1",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "1:2.06-94.el9_5.alma.1",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"ALSA-2025:2867"},
+							},
+							{
+								FixedVersion: "1:2.06-94.el9_5.alma.2",
+								Arches:       []string{"aarch64"},
+								VendorIDs:    []string{"ALSA-2025:2867"},
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"vulnerability-detail", "CVE-2025-0624", "alma"},
+					Value: types.VulnerabilityDetail{
+						Severity:    types.SeverityHigh,
+						Title:       "Important: grub2 security update",
+						Description: "Security Fix(es):\n\n* grub2: net: Out-of-bounds read in netbuff allocations (CVE-2025-0624)",
+						References:  []string{"https://errata.almalinux.org/9/ALSA-2025-2867.html"},
+					},
+				},
+				{
+					Key:   []string{"vulnerability-id", "CVE-2025-0624"},
+					Value: map[string]any{},
+				},
+			},
+		},
+		{
 			name:    "sad path",
 			dir:     filepath.Join("testdata", "sad"),
 			wantErr: "json decode error",
@@ -122,6 +262,145 @@ func TestVulnSrc_Update(t *testing.T) {
 				Dir:        tt.dir,
 				WantValues: tt.wantValues,
 				WantErr:    tt.wantErr,
+			})
+		})
+	}
+}
+
+func TestAlma_Get(t *testing.T) {
+	type args struct {
+		release string
+		pkgName string
+		arch    string
+	}
+	tests := []struct {
+		name     string
+		args     args
+		fixtures []string
+		want     []types.Advisory
+		wantErr  string
+	}{
+		{
+			name:     "the same fixed version",
+			fixtures: []string{"testdata/fixtures/happy.yaml", "testdata/fixtures/data-source.yaml"},
+			args: args{
+				release: "9",
+				pkgName: "bind",
+				arch:    "x86_64",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID: "CVE-2022-0396",
+					FixedVersion:    "32:9.16.23-0.9.el9",
+					Arches: []string{
+						"aarch64",
+						"x86_64",
+					},
+					VendorIDs: []string{"ALSA-2022:7643"},
+					DataSource: &types.DataSource{
+						ID:   "alma",
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+			},
+		},
+		{
+			name:     "aarch64-only package",
+			fixtures: []string{"testdata/fixtures/happy.yaml", "testdata/fixtures/data-source.yaml"},
+			args: args{
+				release: "9",
+				pkgName: "grub2-efi-aa64",
+				arch:    "aarch64",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID: "CVE-2025-0624",
+					FixedVersion:    "1:2.06-94.el9_5.alma.1",
+					Arches:          []string{"aarch64"},
+					VendorIDs:       []string{"ALSA-2025:2867"},
+					DataSource: &types.DataSource{
+						ID:   "alma",
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+			},
+		},
+		{
+			name:     "aarch64-only package does not match x86_64",
+			fixtures: []string{"testdata/fixtures/happy.yaml", "testdata/fixtures/data-source.yaml"},
+			args: args{
+				release: "9",
+				pkgName: "grub2-efi-aa64",
+				arch:    "x86_64",
+			},
+		},
+		{
+			name:     "different fixed versions for different arches",
+			fixtures: []string{"testdata/fixtures/happy.yaml", "testdata/fixtures/data-source.yaml"},
+			args: args{
+				release: "9",
+				pkgName: "grub2-tools",
+				arch:    "aarch64",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID: "CVE-2025-0624",
+					FixedVersion:    "1:2.06-94.el9_5.alma.2",
+					Arches:          []string{"aarch64"},
+					VendorIDs:       []string{"ALSA-2025:2867"},
+					DataSource: &types.DataSource{
+						ID:   "alma",
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+			},
+		},
+		{
+			name:     "old schema, no entries",
+			fixtures: []string{"testdata/fixtures/old.yaml", "testdata/fixtures/data-source.yaml"},
+			args: args{
+				release: "9",
+				pkgName: "bind",
+				arch:    "aarch64",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID: "CVE-2022-0396",
+					FixedVersion:    "32:9.16.23-0.9.el9",
+					DataSource: &types.DataSource{
+						ID:   "alma",
+						Name: "AlmaLinux Product Errata",
+						URL:  "https://errata.almalinux.org/",
+					},
+				},
+			},
+		},
+		{
+			name:     "broken JSON",
+			fixtures: []string{"testdata/fixtures/broken.yaml"},
+			args: args{
+				release: "9",
+				pkgName: "bind",
+				arch:    "aarch64",
+			},
+			wantErr: "json: cannot unmarshal string",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			vs := alma.NewVulnSrc()
+			vulnsrctest.TestGet(t, vs, vulnsrctest.TestGetArgs{
+				Fixtures:   tt.fixtures,
+				WantValues: tt.want,
+				GetParams: db.GetParams{
+					Release: tt.args.release,
+					PkgName: tt.args.pkgName,
+					Arch:    tt.args.arch,
+				},
+				WantErr: tt.wantErr,
 			})
 		})
 	}
