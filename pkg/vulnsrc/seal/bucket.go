@@ -56,6 +56,8 @@ func newBucket(baseEco ecosystem.Type, baseEcoVer string, dataSource types.DataS
 		bkt.base, err = bucket.NewNuGet(dataSource)
 	case ecosystem.Composer:
 		bkt.base, err = bucket.NewComposer(dataSource)
+	case ecosystem.Cargo:
+		bkt.base, err = bucket.NewCargo(dataSource)
 	default:
 		return nil, oops.With("base", baseEco).Errorf("unsupported base ecosystem for Seal bucket")
 	}
