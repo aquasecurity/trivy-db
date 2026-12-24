@@ -57,6 +57,8 @@ func resolveBucket(suffix string) (bucket.Bucket, error) {
 		eco = ecosystem.NuGet
 	case "packagist":
 		eco = ecosystem.Composer
+	case "crates.io":
+		eco = ecosystem.Cargo
 	default:
 		return nil, oops.With("ecosystem", "seal").With("base", suffix).Errorf("unsupported base ecosystem")
 	}
