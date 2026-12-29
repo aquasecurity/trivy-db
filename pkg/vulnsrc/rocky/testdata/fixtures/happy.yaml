@@ -12,6 +12,7 @@
                   - x86_64
                 VendorIds:
                   - RLSA-2022:7643
+                Severity: 3
     - bucket: rsyslog
       pairs:
         - key: CVE-2022-24903
@@ -23,8 +24,10 @@
                   - x86_64
                 VendorIds:
                   - RLSA-2022:4799
+                Severity: 3
               - FixedVersion: 8.2102.0-7.el8_6.2 # modified for testing
                 Arches:
                   - aarch64
                 VendorIds:
                   - RLSA-2022:4799
+                Severity: 2

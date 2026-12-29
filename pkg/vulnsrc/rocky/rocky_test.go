@@ -51,6 +51,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"x86_64",
 								},
 								VendorIDs: []string{"RLSA-2021:1989"},
+								Severity:  types.SeverityHigh,
 							},
 						},
 					},
@@ -73,6 +74,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"x86_64",
 								},
 								VendorIDs: []string{"RLSA-2021:1989"},
+								Severity:  types.SeverityHigh,
 							},
 						},
 					},
@@ -84,7 +86,6 @@ func TestVulnSrc_Update(t *testing.T) {
 						string(vulnerability.Rocky),
 					},
 					Value: types.VulnerabilityDetail{
-						Severity: types.SeverityHigh,
 						References: []string{
 							"https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-25215.json",
 						},
@@ -132,6 +133,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"aarch64",
 								},
 								VendorIDs: []string{"RLSA-2021:000"},
+								Severity:  types.SeverityHigh,
 							},
 							{
 								FixedVersion: "32:7.11.26-4.el8_4",
@@ -139,6 +141,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"x86_64",
 								},
 								VendorIDs: []string{"RLSA-2021:0000"},
+								Severity:  types.SeverityHigh,
 							},
 							{
 								FixedVersion: "32:8.11.26-4.el8_4",
@@ -146,6 +149,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"i686",
 								},
 								VendorIDs: []string{"RLSA-2021:0000"},
+								Severity:  types.SeverityHigh,
 							},
 						},
 					},
@@ -157,7 +161,6 @@ func TestVulnSrc_Update(t *testing.T) {
 						string(vulnerability.Rocky),
 					},
 					Value: types.VulnerabilityDetail{
-						Severity: types.SeverityHigh,
 						References: []string{
 							"https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-25215.json",
 						},
@@ -205,6 +208,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"noarch",
 								},
 								VendorIDs: []string{"RLSA-2023:0335"},
+								Severity:  types.SeverityMedium,
 							},
 						},
 					},
@@ -216,7 +220,6 @@ func TestVulnSrc_Update(t *testing.T) {
 						string(vulnerability.Rocky),
 					},
 					Value: types.VulnerabilityDetail{
-						Severity: types.SeverityMedium,
 						References: []string{
 							"https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2022-42010",
 							"https://errata.rockylinux.org/RLSA-2023:0335",
@@ -265,6 +268,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"aarch64",
 								},
 								VendorIDs: []string{"RLSA-2021:1989"},
+								Severity:  types.SeverityHigh,
 							},
 						},
 					},
@@ -276,7 +280,6 @@ func TestVulnSrc_Update(t *testing.T) {
 						string(vulnerability.Rocky),
 					},
 					Value: types.VulnerabilityDetail{
-						Severity: types.SeverityHigh,
 						References: []string{
 							"https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2021-25215.json",
 						},
@@ -328,6 +331,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"RLSA-2022:0000",
 									"RLSA-2022:2200",
 								},
+								Severity: types.SeverityHigh,
 							},
 						},
 					},
@@ -339,7 +343,6 @@ func TestVulnSrc_Update(t *testing.T) {
 						string(vulnerability.Rocky),
 					},
 					Value: types.VulnerabilityDetail{
-						Severity: types.SeverityHigh,
 						References: []string{
 							"https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2022-29117.json",
 						},
@@ -387,6 +390,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"noarch",
 								},
 								VendorIDs: []string{"RLSA-2021:1979"},
+								Severity:  types.SeverityHigh,
 							},
 						},
 					},
@@ -407,6 +411,7 @@ func TestVulnSrc_Update(t *testing.T) {
 									"x86_64",
 								},
 								VendorIDs: []string{"RLSA-2021:1979"},
+								Severity:  types.SeverityHigh,
 							},
 						},
 					},
@@ -418,7 +423,6 @@ func TestVulnSrc_Update(t *testing.T) {
 						string(vulnerability.Rocky),
 					},
 					Value: types.VulnerabilityDetail{
-						Severity: types.SeverityHigh,
 						References: []string{
 							"https://access.redhat.com/hydra/rest/securitydata/cve/CVE-2020-25097.json",
 						},
@@ -431,6 +435,91 @@ func TestVulnSrc_Update(t *testing.T) {
 						"vulnerability-id",
 						"CVE-2020-25097",
 					},
+					Value: map[string]any{},
+				},
+			},
+		},
+		{
+			name: "different severity per major version",
+			dir:  filepath.Join("testdata", "different-severity"),
+			wantValues: []vulnsrctest.WantValues{
+				{
+					Key: []string{"data-source", "rocky 8"},
+					Value: types.DataSource{
+						ID:   vulnerability.Rocky,
+						Name: "Rocky Linux updateinfo",
+						URL:  "https://download.rockylinux.org/pub/rocky/",
+					},
+				},
+				{
+					Key: []string{"data-source", "rocky 9"},
+					Value: types.DataSource{
+						ID:   vulnerability.Rocky,
+						Name: "Rocky Linux updateinfo",
+						URL:  "https://download.rockylinux.org/pub/rocky/",
+					},
+				},
+				{
+					Key: []string{"data-source", "rocky 10"},
+					Value: types.DataSource{
+						ID:   vulnerability.Rocky,
+						Name: "Rocky Linux updateinfo",
+						URL:  "https://download.rockylinux.org/pub/rocky/",
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2024-1000", "rocky 8", "curl"},
+					Value: types.Advisories{
+						FixedVersion: "7.61.1-1.el8",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "7.61.1-1.el8",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"RLSA-2024:0008"},
+								Severity:     types.SeverityHigh,
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2024-1000", "rocky 9", "curl"},
+					Value: types.Advisories{
+						FixedVersion: "7.76.1-1.el9",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "7.76.1-1.el9",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"RLSA-2024:0009"},
+								Severity:     types.SeverityMedium,
+							},
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2024-1000", "rocky 10", "curl"},
+					Value: types.Advisories{
+						FixedVersion: "8.0.1-1.el10",
+						Entries: []types.Advisory{
+							{
+								FixedVersion: "8.0.1-1.el10",
+								Arches:       []string{"x86_64"},
+								VendorIDs:    []string{"RLSA-2024:0010"},
+								Severity:     types.SeverityLow,
+							},
+						},
+					},
+				},
+				{
+					// Shared vulnerability detail keeps the newest major version's
+					// text and does not carry a single severity.
+					Key: []string{"vulnerability-detail", "CVE-2024-1000", string(vulnerability.Rocky)},
+					Value: types.VulnerabilityDetail{
+						Title:       "Low: curl security update",
+						Description: "Rocky Linux 10 advisory",
+					},
+				},
+				{
+					Key:   []string{"vulnerability-id", "CVE-2024-1000"},
 					Value: map[string]any{},
 				},
 			},
@@ -483,6 +572,7 @@ func TestRocky_Get(t *testing.T) {
 						"x86_64",
 					},
 					VendorIDs: []string{"RLSA-2022:7643"},
+					Severity:  types.SeverityHigh,
 					DataSource: &types.DataSource{
 						ID:   "rocky",
 						Name: "Rocky Linux updateinfo",
@@ -507,6 +597,7 @@ func TestRocky_Get(t *testing.T) {
 						"aarch64",
 					},
 					VendorIDs: []string{"RLSA-2022:4799"},
+					Severity:  types.SeverityMedium,
 					DataSource: &types.DataSource{
 						ID:   "rocky",
 						Name: "Rocky Linux updateinfo",

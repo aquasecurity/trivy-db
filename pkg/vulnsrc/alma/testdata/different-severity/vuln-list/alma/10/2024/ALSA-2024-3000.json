@@ -1,0 +1,25 @@
+{
+  "updateinfo_id": "ALSA-2024:3000",
+  "description": "AlmaLinux 10 advisory",
+  "severity": "Low",
+  "title": "Low: curl security update",
+  "references": [
+    {
+      "href": "https://almalinux.org/cve/CVE-2024-1000",
+      "type": "cve",
+      "id": "CVE-2024-1000",
+      "title": "CVE-2024-1000"
+    }
+  ],
+  "pkglist": {
+    "packages": [
+      {
+        "name": "curl",
+        "version": "8.0.1",
+        "release": "1.el10",
+        "epoch": "0",
+        "arch": "x86_64"
+      }
+    ]
+  }
+}
