@@ -117,6 +117,19 @@ func TestVulnSrc_Update(t *testing.T) {
 						VulnerableVersions: []string{"<3.5.0"},
 					},
 				},
+				// For Go, {"introduced": "0"} must cover v0.0.0-* pseudo-versions,
+				// so last_known_affected_version_range is appended to ">=0.0.0-0" instead of ">=0".
+				{
+					Key: []string{
+						"advisory-detail",
+						"GHSA-5pf6-cq2v-23ww",
+						"go::GitHub Security Advisory Go",
+						"github.com/clidey/whodb/core",
+					},
+					Value: types.Advisory{
+						VulnerableVersions: []string{">=0.0.0-0, <0.0.0-20241219102844-e8b608d35422"},
+					},
+				},
 				{
 					Key: []string{
 						"vulnerability-detail",

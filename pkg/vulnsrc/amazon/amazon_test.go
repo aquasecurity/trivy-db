@@ -41,24 +41,28 @@ func TestVulnSrc_Update(t *testing.T) {
 					Key: []string{"advisory-detail", "CVE-2018-17456", "amazon linux 1", "git"},
 					Value: types.Advisory{
 						FixedVersion: "2.14.5-1.59.amzn1",
+						Severity:     types.SeverityHigh,
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2018-17456", "amazon linux 1", "git-debuginfo"},
 					Value: types.Advisory{
 						FixedVersion: "1:2.14.5-1.59.amzn1",
+						Severity:     types.SeverityHigh,
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2021-22543", "amazon linux 2", "kernel"},
 					Value: types.Advisory{
 						FixedVersion: "4.14.243-185.433.amzn2",
+						Severity:     types.SeverityLow,
 					},
 				},
 				{
 					Key: []string{"advisory-detail", "CVE-2021-22543", "amazon linux 2", "kernel-headers"},
 					Value: types.Advisory{
 						FixedVersion: "4.14.243-185.433.amzn2",
+						Severity:     types.SeverityLow,
 					},
 				},
 				{
@@ -89,6 +93,101 @@ func TestVulnSrc_Update(t *testing.T) {
 					Key: []string{"advisory-detail", "CVE-2021-44228", "amazon linux 2022", "log4j"},
 					Value: types.Advisory{
 						FixedVersion: "2.15.0-1.amzn2022.0.1",
+						Severity:     types.SeverityCritical,
+					},
+				},
+				{
+					Key: []string{"data-source", "amazon linux 2027"},
+					Value: types.DataSource{
+						ID:   vulnerability.Amazon,
+						Name: "Amazon Linux Security Center",
+						URL:  "https://alas.aws.amazon.com/",
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2026-56132", "amazon linux 2027", "expat"},
+					Value: types.Advisory{
+						FixedVersion: "2.8.1-1.amzn2027",
+						Severity:     types.SeverityHigh,
+					},
+				},
+				{
+					Key: []string{"vulnerability-detail", "CVE-2026-56132", "amazon"},
+					Value: types.VulnerabilityDetail{
+						Severity:    3,
+						Description: "In libexpat before 2.8.2, there is a heap-based buffer overflow in doProlog in xmlparse.c because scaffold backing array reallocation is mishandled when there is data-structure sharing across parsers. (CVE-2026-56132)",
+						References: []string{
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56132",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-56406",
+						},
+					},
+				},
+			},
+		},
+		{
+			// A CVE in several ALAS with different severities. The highest severity wins, whatever the order.
+			// - microcode_ctl in one release: ALAS2023-2025-1189 (Important) is read first, then ALAS2023-2025-991 (Medium)
+			//   and the synthetic ALAS2023-2025-992 without a severity, so the lower ones come later.
+			// - libsoup3 in different releases: ALAS2023-2026-3421 (Medium) is read before ALAS2027-2026-209 (Important),
+			//   so the higher one comes later. The severities are swapped in the fixtures to cover this order.
+			name: "CVE in several advisories",
+			dir:  filepath.Join("testdata", "multiple"),
+			wantValues: []vulnsrctest.WantValues{
+				{
+					Key: []string{"advisory-detail", "CVE-2024-28956", "amazon linux 2023", "microcode_ctl"},
+					Value: types.Advisory{
+						FixedVersion: "2:2.1-53.amzn2023.0.12",
+						Severity:     types.SeverityHigh,
+					},
+				},
+				{
+					Key: []string{"vulnerability-detail", "CVE-2024-28956", "amazon"},
+					Value: types.VulnerabilityDetail{
+						Severity:    types.SeverityHigh,
+						Description: "Package updates are available for Amazon Linux 2023 that fix the following vulnerabilities:\nCVE-2025-20109:\n\tImproper Isolation or Compartmentalization in the stream cache mechanism for some Intel(R) Processors may allow an authenticated user to potentially enable escalation of privilege via local access.\n\nCVE-2025-20103:\n\tPotential security vulnerabilities in some Intel® Processors may allow denial of service. Intel is releasing microcode updates to mitigate these potential vulnerabilities. \n\nAdvisory: https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-01244.html\n\nCVE-2025-20054:\n\tPotential security vulnerabilities in some Intel® Processors may allow denial of service. Intel is releasing microcode updates to mitigate these potential vulnerabilities. \n\nAdvisory: https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-01244.html\n\nCVE-2024-45332:\n\tPotential security vulnerabilities in some Intel® Processor indirect branch predictors may allow information disclosure. Intel is releasing microcode updates to mitigate these potential vulnerabilities.\n\nAdvisory: https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-01247.html\n\nCVE-2024-28956:\n\tA potential security vulnerability in some Intel® Processors may allow information disclosure. Intel is releasing microcode updates and prescriptive guidance to mitigate this potential vulnerability.\n\nInfo: https://www.intel.com/content/www/us/en/security-center/advisory/intel-sa-01153.html\n",
+						References: []string{
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-28956",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-45332",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-20054",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-20103",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2025-20109",
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2026-102555", "amazon linux 2023", "libsoup3"},
+					Value: types.Advisory{
+						FixedVersion: "3.7.3-1.amzn2023",
+						Severity:     types.SeverityMedium,
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2026-102555", "amazon linux 2027", "libsoup3"},
+					Value: types.Advisory{
+						FixedVersion: "3.7.3-1.amzn2027",
+						Severity:     types.SeverityHigh,
+					},
+				},
+				{
+					Key: []string{"vulnerability-detail", "CVE-2026-102555", "amazon"},
+					Value: types.VulnerabilityDetail{
+						Severity:    types.SeverityHigh,
+						Description: "Package updates are available for Amazon Linux 2027 that fix the following vulnerabilities:\nCVE-2026-102560:\n\tA flaw was found in libsoup. When the permessage-deflate WebSocket extension compresses a very large outgoing message, truncated size calculations used for GByteArray growth could wrap, causing zlib to write past the allocated buffer and resulting in a heap buffer overflow.\n\nCVE-2026-102559:\n\tA flaw was found in libsoup. When constructing a masked WebSocket client frame for a very large outgoing payload, size values passed to GByteArray allocation APIs could be truncated while the masking routine still used the full length, causing a heap buffer overflow.\n\nCVE-2026-102558:\n\tA flaw was found in libsoup. When max-incoming-payload-size is unlimited (0), SoupWebsocketConnection could grow its incoming GByteArray based on an attacker-controlled frame length until the length wrapped, causing a heap buffer overflow while reading frame data.\n\nCVE-2026-102557:\n\tA flaw was found in libsoup. When reassembling fragmented WebSocket messages into a GByteArray, libsoup did not adequately cap total message size against the limits of the underlying buffer type. A remote peer could send fragments that caused size truncation while the implementation still used the full length, leading to heap corruption or a crash.\n\nCVE-2026-102556:\n\tA flaw was found in libsoup. When handling an incoming WebSocket Pong frame, SoupWebsocketConnection emitted the ::pong signal with a GByteArray pointer even though the signal is declared to pass a GBytes. Applications connecting a handler that follows the documented GBytes API can trigger heap corruption or a crash upon receiving a crafted Pong.\n\nCVE-2026-102555:\n\tA flaw was found in libsoup. The soup_uri_decode_data_uri() function incorrectly treated base64 data-URI payloads as NUL-terminated strings when calling g_base64_decode_inplace(). If the percent-decoded payload contained embedded NUL bytes, the decoded length could remain uninitialized and be used as the size of the returned GBytes. This can lead to an out-of-bounds read or application crash when processing a crafted data URI.\n",
+						References: []string{
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102560",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102559",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102558",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102557",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102556",
+							"http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2026-102555",
+						},
+					},
+				},
+				{
+					Key: []string{"advisory-detail", "CVE-2026-102560", "amazon linux 2027", "libsoup3"},
+					Value: types.Advisory{
+						FixedVersion: "3.7.3-1.amzn2027",
+						Severity:     types.SeverityHigh,
 					},
 				},
 			},

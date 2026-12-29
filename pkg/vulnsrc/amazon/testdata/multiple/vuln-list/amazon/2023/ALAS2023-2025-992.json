@@ -1,0 +1,32 @@
+{
+  "id": "ALAS2023-2025-992",
+  "title": "Amazon Linux 2023 - ALAS2023-2025-992: package update for microcode_ctl",
+  "issued": {
+    "date": "2025-05-23 23:16:00"
+  },
+  "updated": {
+    "date": "2025-06-02 10:19:00"
+  },
+  "severity": "",
+  "description": "Synthetic advisory without a severity.",
+  "packages": [
+    {
+      "name": "microcode_ctl",
+      "epoch": "2",
+      "version": "2.1",
+      "release": "53.amzn2023.0.12",
+      "arch": "x86_64",
+      "filename": "Packages/microcode_ctl-2.1-53.amzn2023.0.12.x86_64.rpm"
+    }
+  ],
+  "references": [
+    {
+      "href": "http://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-28956",
+      "id": "CVE-2024-28956",
+      "type": "cve"
+    }
+  ],
+  "cveids": [
+    "CVE-2024-28956"
+  ]
+}
