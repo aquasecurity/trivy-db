@@ -528,6 +528,51 @@ func TestVulnSrc_Update(t *testing.T) {
 					},
 					Value: map[string]any{},
 				},
+				{
+					Key: []string{
+						"data-source",
+						"seal cargo::Seal Security Database",
+					},
+					Value: types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+				{
+					Key: []string{
+						"advisory-detail",
+						"CVE-2026-25537",
+						"seal cargo::Seal Security Database",
+						"jsonwebtoken",
+					},
+					Value: types.Advisory{
+						PatchedVersions: []string{
+							"9.3.1-sp1",
+						},
+						VulnerableVersions: []string{
+							">=9.3.1-sp0, <9.3.1-sp1",
+						},
+					},
+				},
+				{
+					Key: []string{
+						"vulnerability-detail",
+						"CVE-2026-25537",
+						"seal",
+					},
+					Value: types.VulnerabilityDetail{
+						LastModifiedDate: utils.MustTimeParse("2026-12-23T10:46:21.146935Z"),
+						PublishedDate:    utils.MustTimeParse("2026-02-03T00:00:00Z"),
+					},
+				},
+				{
+					Key: []string{
+						"vulnerability-id",
+						"CVE-2026-25537",
+					},
+					Value: map[string]any{},
+				},
 			},
 		},
 		{
@@ -854,6 +899,29 @@ func TestVulnSrc_Get(t *testing.T) {
 					VulnerabilityID:    "CVE-2024-27354",
 					VulnerableVersions: []string{">=3.0.23+sp1, <3.0.23+sp999"},
 					PatchedVersions:    []string{"3.0.23+sp999"},
+					DataSource: &types.DataSource{
+						ID:   vulnerability.Seal,
+						Name: "Seal Security Database",
+						URL:  "http://vulnfeed.sealsecurity.io/v1/osv/renamed/vulnerabilities.zip",
+					},
+				},
+			},
+		},
+		{
+			name:   "Seal cargo advisories",
+			baseOS: ecosystem.Cargo,
+			fixtures: []string{
+				"testdata/fixtures/happy.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			args: args{
+				pkgName: "jsonwebtoken",
+			},
+			want: []types.Advisory{
+				{
+					VulnerabilityID:    "CVE-2026-25537",
+					VulnerableVersions: []string{">=9.3.1-sp0, <9.3.1-sp1"},
+					PatchedVersions:    []string{"9.3.1-sp1"},
 					DataSource: &types.DataSource{
 						ID:   vulnerability.Seal,
 						Name: "Seal Security Database",
