@@ -706,6 +706,31 @@ func TestVulnSrc_Get(t *testing.T) {
 			},
 		},
 		{
+			name: "noarch package",
+			fixtures: []string{
+				"testdata/fixtures/happy.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			version: "8",
+			arch:    "noarch",
+			pkgName: "bind",
+			want: []types.Advisory{
+				{
+					VulnerabilityID: "ELSA-2019-1145",
+					FixedVersion:    "32:9.11.4-17.P2.el8_0",
+					Arches: []string{
+						"aarch64",
+						"x86_64",
+					},
+					DataSource: &types.DataSource{
+						ID:   "oracle-oval",
+						Name: "Oracle Linux OVAL definitions",
+						URL:  "https://linux.oracle.com/security/oval/",
+					},
+				},
+			},
+		},
+		{
 			name: "happy path. Multiple versions for one CVE",
 			fixtures: []string{
 				"testdata/fixtures/multiple-versions.yaml",
@@ -772,6 +797,42 @@ func TestVulnSrc_Get(t *testing.T) {
 			pkgName: "rsyslog",
 			arch:    "aarch64",
 			want: []types.Advisory{
+				{
+					VulnerabilityID: "CVE-2022-24903",
+					FixedVersion:    "8.24.0-57.0.4.el7_9.3",
+					Arches: []string{
+						"aarch64",
+					},
+					DataSource: &types.DataSource{
+						ID:   vulnerability.OracleOVAL,
+						Name: "Oracle Linux OVAL definitions",
+						URL:  "https://linux.oracle.com/security/oval/",
+					},
+				},
+			},
+		},
+		{
+			name: "noarch package with different fixed versions for different arches",
+			fixtures: []string{
+				"testdata/fixtures/different-versions-for-arches.yaml",
+				"testdata/fixtures/data-source.yaml",
+			},
+			version: "7",
+			pkgName: "rsyslog",
+			arch:    "noarch",
+			want: []types.Advisory{
+				{
+					VulnerabilityID: "CVE-2022-24903",
+					FixedVersion:    "8.24.0-57.0.1.el7_9.3",
+					Arches: []string{
+						"x86_64",
+					},
+					DataSource: &types.DataSource{
+						ID:   vulnerability.OracleOVAL,
+						Name: "Oracle Linux OVAL definitions",
+						URL:  "https://linux.oracle.com/security/oval/",
+					},
+				},
 				{
 					VulnerabilityID: "CVE-2022-24903",
 					FixedVersion:    "8.24.0-57.0.4.el7_9.3",

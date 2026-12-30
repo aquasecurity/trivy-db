@@ -405,7 +405,8 @@ func (o *Oracle) Get(params db.GetParams) ([]types.Advisory, error) {
 		}
 
 		for _, entry := range adv.Entries {
-			if !slices.Contains(entry.Arches, params.Arch) {
+			// Oracle OVAL has no entries for noarch, so any architecture matches a noarch package
+			if params.Arch != "noarch" && !slices.Contains(entry.Arches, params.Arch) {
 				continue
 			}
 
