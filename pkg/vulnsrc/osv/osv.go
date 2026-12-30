@@ -252,7 +252,7 @@ func (o OSV) parseAffected(entry Entry, vulnIDs, aliases, references []string) (
 		pkgName := vulnerability.NormalizePkgName(bkt.Ecosystem(), affected.Package.Name)
 		eb := eb.With("ecosystem", bkt.Ecosystem()).With("package_name", pkgName)
 
-		vulnerableVersions, patchedVersions, err := parseAffectedVersions(affected)
+		vulnerableVersions, patchedVersions, err := parseAffectedVersions(affected, bkt.Ecosystem())
 		if err != nil {
 			return nil, eb.Wrapf(err, "failed to parse affected")
 		}
@@ -331,7 +331,7 @@ func groupVulnIDs(id string, aliases []string) ([]string, []string) {
 // cf.
 // - https://ossf.github.io/osv-schema/#affectedversions-field
 // - https://ossf.github.io/osv-schema/#affectedranges-field
-func parseAffectedVersions(affected Affected) ([]string, []string, error) {
+func parseAffectedVersions(affected Affected, eco ecosystem.Type) ([]string, []string, error) {
 	var patchedVersions, vulnerableVersions []string
 	var affectedRanges []VersionRange
 	for _, affects := range affected.Ranges {
@@ -345,7 +345,7 @@ func parseAffectedVersions(affected Affected) ([]string, []string, error) {
 			// Each "introduced" event implies a new version range
 			// e.g. {"introduced": "1.2.0"}, {"introduced": "2.2.0"}
 			case event.Introduced != "":
-				affectedRanges = append(affectedRanges, NewVersionRange(affected.Package.Ecosystem, event.Introduced))
+				affectedRanges = append(affectedRanges, NewVersionRange(string(eco), event.Introduced))
 				index = len(affectedRanges) - 1
 			// e.g. {"introduced": "1.2.0"}, {"fixed": "1.2.5"}
 			case event.Fixed != "":
@@ -367,7 +367,7 @@ func parseAffectedVersions(affected Affected) ([]string, []string, error) {
 		ok, err := versionContains(affectedRanges, v)
 		if err != nil {
 			log.WithPrefix("osv").Error("Version comparison error",
-				log.String("ecosystem", affected.Package.Ecosystem),
+				log.String("ecosystem", string(eco)),
 				log.String("package", affected.Package.Name),
 				log.Err(err),
 			)
